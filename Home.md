@@ -22,18 +22,11 @@ Durante esta apresentação, destacaremos os principais aspectos do nosso sistem
 
 </p>
 
-<h2>Objetivos</h2>
+## Objetivos
 
-<p>Vantagens:
-Grande compatibilidade: O JDBC funciona com diversos bancos de dados relacionais, como MySQL, PostgreSQL, SQLite, entre outros.
-Integração incorporada(nativa): Como faz parte da API padrão do Java, o JDBC é simples de utilizar e fornece suporte sólido para realizar operações em bancos de dados.
-Desempenho: Geralmente, o JDBC apresenta boa performance, especialmente se usado de forma adequada.
+Com base em padrões e princípios de projeto amplamente aceitos na área de software, nossa meta é assegurar a qualidade, flexibilidade e facilidade de manutenção do sistema de adoção de animais. Utilizando padrões como Factory Method, Decorator , Observer e outros, pretendemos favorecer uma arquitetura modular e extensível, simplificando a adição de novas funcionalidades e acomodando alterações futuras de forma eficaz. Adicionalmente, utilizamos princípios de design robustos, como o princípio SOLID, para assegurar coesão, acoplamento mínimo e reutilização de código, o que auxilia na construção de um sistema resistente e expansível.
 
-Desvantagens:
-Complicação: O uso do JDBC pode ser um pouco detalhado e exige familiaridade com SQL e gerenciamento de conexões.
-Responsabilidade de manter a conexão: É dever do programador abrir e fechar as conexões com o banco de dados, o que pode resultar em vazamentos de recursos se não for feito de maneira adequada.
-Falta de ORM: JDBC não tem um recurso automático de mapeamento de objetos Java para tabelas de banco de dados, dificultando o desenvolvimento em aplicações complexas.
-</p>
+
 
 ## Requisitos Opcionais e Telas do Sistema
 
@@ -315,16 +308,22 @@ public class GestaoAdocao {
 
 ### Princípio da Responsabilidade Única (Single Responsibility Principle - SRP)
 
-O Princípio da Responsabilidade Única afirma que uma classe deve ter apenas uma razão para mudar, ou seja, ela deve ter uma única responsabilidade no sistema. No contexto do nosso software, podemos observar o SRP na classe `Adotante`, que é responsável apenas por representar um adotante e receber notificações sobre novos animais disponíveis para adoção.
+A classe Adotante e a interface IAdotante  seguem o SRP, pois cada uma delas tem uma única responsabilidade: a classe Adotante encapsula os detalhes de um adotante, enquanto a interface IAdotante define a interface para interagir com um adotante.
 
 ```java
-import com.mycompany.centrodeadocao.Interface.Observer;
+package org.example.Classes;
 
-public class Adotante implements Observer {
+import org.example.Interface.IAdotante;
+
+public class Adotante implements IAdotante {
     private String id;
     private String nome;
     private String endereco;
     private String preferenciaEspecie;
+
+    public Adotante() {
+        // Construtor padrão necessário para Firebase
+    }
 
     public Adotante(String id, String nome, String endereco, String preferenciaEspecie) {
         this.id = id;
@@ -333,47 +332,110 @@ public class Adotante implements Observer {
         this.preferenciaEspecie = preferenciaEspecie;
     }
 
-    // Getters
-    public String getNome() { return nome; }
-    public String getPreferenciaEspecie() { return preferenciaEspecie; }
-    public String getEndereco() { return endereco; }
-    public String getId() { return id; }
     @Override
-    public void update(String message) {
-        System.out.println("Adotante " + getNome() + " recebeu a atualização: " + message);
+    public String getId() {
+        return id;
     }
+
+    @Override
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public String getNome() {
+        return nome;
+    }
+
+    @Override
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    @Override
+    public String getEndereco() {
+        return endereco;
+    }
+
+    @Override
+    public void setEndereco(String endereco) {
+        this.endereco = endereco;
+    }
+
+    @Override
+    public String getPreferenciaEspecie() {
+        return preferenciaEspecie;
+    }
+
+    @Override
+    public void setPreferenciaEspecie(String preferenciaEspecie) {
+        this.preferenciaEspecie = preferenciaEspecie;
+    }
+}
+
+package org.example.Interface;
+
+public interface IAdotante {
+    String getId();
+    void setId(String id);
+    String getNome();
+    void setNome(String nome);
+    String getEndereco();
+    void setEndereco(String endereco);
+    String getPreferenciaEspecie();
+    void setPreferenciaEspecie(String preferenciaEspecie);
 }
 ```
 
-### Princípio Aberto-Fechado (Open-Closed Principle - OCP)
+### Princípio da Substituição de Liskov (Liskov Substitution Principle - LSP)
 
-O Princípio Aberto-Fechado preconiza que uma classe deve estar aberta para extensão, mas fechada para modificação. Ou seja, ela deve permitir a adição de novas funcionalidades sem alterar o código existente. Podemos observar o OCP na implementação dos decoradores `TreinamentoDecorator` e `VacinaDecorator`, que estendem a funcionalidade dos objetos `Animal` sem modificá-los diretamente.
+Ao implementar a interface IAnimal, a classe Animal está em conformidade com o LSP, pois qualquer código que funcione com um objeto do tipo IAnimal também funcionará com um objeto do tipo Animal, assumindo que Animal implementa corretamente todos os métodos definidos na interface.
 
 ```java
-import com.mycompany.centrodeadocao.Interface.IAnimal;
+package org.example.Interface;
+
+public interface IAnimal {
+    String getId();
+    void setId(String id);
+    String getEspecie();
+    void setEspecie(String especie);
+    String getRaca();
+    void setRaca(String raca);
+    int getIdade();
+    void setIdade(int idade);
+    String getDescricao();
+}
+Animal.java:
+package org.example.Classes;
+
+import org.example.Interface.IAnimal;
 
 public class Animal implements IAnimal {
     private String id;
     private String especie;
     private String raca;
     private int idade;
+    private String descricao;
 
-    public Animal(String id, String especie, String raca, int idade) {
-        this.id = id;
-        this.especie = especie;
-        this.raca = raca;
-        this.idade = idade;
+    // Implementação dos métodos da interface
+    @Override
+    public String getId() {
+        return id;
     }
 
     @Override
-    public String getDescricao() {
-        return "Espécie: " + especie + ", Raça: " + raca + ", Idade: " + idade;
+    public void setId(String id) {
+        this.id = id;
     }
 
-    // Implementação dos getters
     @Override
     public String getEspecie() {
         return especie;
+    }
+
+    @Override
+    public void setEspecie(String especie) {
+        this.especie = especie;
     }
 
     @Override
@@ -382,100 +444,101 @@ public class Animal implements IAnimal {
     }
 
     @Override
-    public int getIdade() {
-        return idade;
-    }
-
-    // Getters adicionais
-    public String getId() {
-        return id;
-    }
-
-    // Setters
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public void setEspecie(String especie) {
-        this.especie = especie;
-    }
-
     public void setRaca(String raca) {
         this.raca = raca;
     }
 
+    @Override
+    public int getIdade() {
+        return idade;
+    }
+
+    @Override
     public void setIdade(int idade) {
         this.idade = idade;
     }
-}
-
-public class VacinaDecorator extends AnimalDecorator {
-    public VacinaDecorator(IAnimal animal) {
-        super(animal);
-    }
-    @Override
-    public String getDescricao() {
-        return super.animal.getDescricao() + ", com vacinas em dia";
-    }
-}
-
-public class TreinamentoDecorator extends AnimalDecorator {
-    public TreinamentoDecorator(IAnimal animal) {
-        super(animal);
-    }
 
     @Override
     public String getDescricao() {
-        return animal.getDescricao() + ", treinado";
+        return descricao;
     }
+
+    // Implementação do construtor e outros métodos necessários
 }
 ```
 ### Princípio de Inversão de Dependências (DIP)
-O código também segue o Princípio de Inversão de Dependências, pois a classe AdotanteDAO depende de abstrações (como a interface DatabaseConnection) em vez de concretizações. Isso significa que a classe não está diretamente acoplada a uma implementação específica de conexão com o banco de dados, o que facilita a substituição de diferentes implementações sem alterar o código da classe AdotanteDAO.
+A classe AdotanteFirebaseDAO depende de abstrações (FirebaseDAO<Adotante>) em vez de concretizações (AdotanteFirebaseDAO). Isso significa que ela não depende diretamente de implementações específicas, o que torna o código mais flexível e fácil de modificar ou estender.
 ```java
-package com.mycompany.centrodeadocao.Database;
+package org.example.Firebase;
 
-import com.mycompany.centrodeadocao.Classes.Adotante;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.ValueEventListener;
+import org.example.Classes.Adotante;
+import org.example.Interface.IAdotante;
+import java.util.function.Consumer;
 
-public class AdotanteDAO {
+public class AdotanteFirebaseDAO implements FirebaseDAO<Adotante> {
+    private DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference("adotantes");
 
-    public void adicionarAdotante(Adotante adotante) {
-        if (!adotanteExiste(adotante.getId())) {
-            String sql = "INSERT INTO Adotante(id, nome, endereco, preferenciaEspecie) VALUES(?,?,?,?)";
-            try (Connection conn = DatabaseConnection.getConnection();
-                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                pstmt.setString(1, adotante.getId());
-                pstmt.setString(2, adotante.getNome());
-                pstmt.setString(3, adotante.getEndereco());
-                pstmt.setString(4, adotante.getPreferenciaEspecie());
-                pstmt.executeUpdate();
-            } catch (Exception e) {
-                e.printStackTrace();
+    @Override
+    public void create(String key, Adotante data) {
+        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
+            if (databaseError != null) {
+                System.err.println("Data could not be saved: " + databaseError.getMessage());
+            } else {
+                System.out.println("Data saved successfully.");
             }
-        } else {
-            System.out.println("Adotante com id " + adotante.getId() + " já existe.");
-        }
+        });
     }
 
-    private boolean adotanteExiste(String id) {
-        String sql = "SELECT id FROM Adotante WHERE id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, id);
-            ResultSet rs = pstmt.executeQuery();
-            return rs.next();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
+    @Override
+    public void read(String key, Consumer<Adotante> callback) {
+        dbRef.child(key).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                Adotante adotante = dataSnapshot.getValue(Adotante.class);
+                if (adotante != null) {
+                    callback.accept(adotante);
+                } else {
+                    System.err.println("Failed to read data: Adotante not found.");
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                System.err.println("Failed to read data: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void update(String key, Adotante data) {
+        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
+            if (databaseError != null) {
+                System.err.println("Data could not be updated: " + databaseError.getMessage());
+            } else {
+                System.out.println("Data updated successfully.");
+            }
+        });
+    }
+
+    @Override
+    public void delete(String key) {
+        dbRef.child(key).removeValue((databaseError, databaseReference) -> {
+            if (databaseError != null) {
+                System.err.println("Data could not be deleted: " + databaseError.getMessage());
+            } else {
+                System.out.println("Data deleted successfully.");
+            }
+        });
     }
 }
 ```
-### Princípio de Demeter (LoD)
-O código segue o Princípio de Demeter ao acessar apenas os métodos e propriedades diretamente relacionados ao objeto atual, sem acessar indiretamente os dados de objetos que são retornados por esses métodos. Por exemplo, ao chamar adotante.getId(), a classe AdotanteDAO está interagindo diretamente com o objeto Adotante, sem acessar indiretamente seus dados internos.
+### Princípio de Segregação de Interface (Interface Segregation Principle - ISP)
+A interface FirebaseDAO<Adotante> é projetada de forma que ela fornece apenas os métodos necessários para gerenciar objetos Adotante no Firebase. Isso significa que os clientes da interface não são forçados a depender de métodos que não usam, o que torna o código mais modular e fácil de manter.
 ```java
 public void adicionarAdotante(Adotante adotante) {
         if (!adotanteExiste(adotante.getId())) {
