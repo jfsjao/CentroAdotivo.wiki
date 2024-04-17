@@ -57,6 +57,7 @@ public interface Observer {
     void update(String message);
 }
 
+package org.example.Observer;
 
 
 public interface Subject {
@@ -64,41 +65,7 @@ public interface Subject {
     void removeObserver(Observer o);
     void notifyObservers(String message);
 }
-package org.example.Notificador;
 
-import org.example.Observer.Observer;
-import org.example.Observer.Subject;
-
-import java.util.ArrayList;
-import java.util.List;
-
-public class AnimalAdocaoNotificador implements Subject {
-    private List<Observer> observers = new ArrayList<>();
-
-    @Override
-    public void addObserver(Observer o) {
-        if (!observers.contains(o)) {
-            observers.add(o);
-        }
-    }
-
-    @Override
-    public void removeObserver(Observer o) {
-        observers.remove(o);
-    }
-
-    @Override
-    public void notifyObservers(String message) {
-        for (Observer observer : observers) {
-            observer.update(message);
-        }
-    }
-
-    // Método auxiliar para adicionar a funcionalidade específica de notificação de novos animais
-    public void novoAnimalDisponivel(String descricaoAnimal) {
-        notifyObservers("Novo animal disponível para adoção: " + descricaoAnimal);
-    }
-}
 ```
 
 ### Padrão Factory Method
@@ -115,7 +82,8 @@ package org.example.Factory;
 import org.example.Classes.Animal;
 
 public class AnimalFactory {
-    public Animal createAnimal(String id, String especie, String raca, int idade) {
+
+    public static Animal criarAnimal(String id, String especie, String raca, int idade) {
         return new Animal(id, especie, raca, idade);
     }
 }
@@ -131,6 +99,7 @@ public class AdotanteFactory {
         return new Adotante(id, nome, endereco, preferenciaEspecie);
     }
 }
+
 ```
 
 ### Padrão Decorator
@@ -147,9 +116,9 @@ package org.example.Decorator;
 import org.example.Interface.IAnimal;
 
 public abstract class AnimalDecorator implements IAnimal {
-    protected IAnimal animalDecorado; // Alterado de Animal para IAnimal
+    protected IAnimal animalDecorado;
 
-    public AnimalDecorator(IAnimal animal) { // Alterado de Animal para IAnimal
+    public AnimalDecorator(IAnimal animal) {
         this.animalDecorado = animal;
     }
 
@@ -198,14 +167,14 @@ public abstract class AnimalDecorator implements IAnimal {
         return animalDecorado.getDescricao();
     }
 }
+
 package org.example.Decorator;
 
 import org.example.Interface.IAnimal;
-import org.example.Classes.Animal;
 
 public class VaccinatedDecorator extends AnimalDecorator {
 
-    public VaccinatedDecorator(Animal animal) {
+    public VaccinatedDecorator(IAnimal animal) {
         super(animal);
     }
 
@@ -214,9 +183,8 @@ public class VaccinatedDecorator extends AnimalDecorator {
         return super.getDescricao() + ", vacinado";
     }
 }
-// Na main
- // Decorando o cachorro como vacinado e garantindo que ainda é tratado como Animal
-        Animal vaccinatedDog = new VaccinatedDecorator(dog);
+
+
 ```
 
 ### Padrão Strategy
@@ -229,228 +197,24 @@ Descrição do Padrão: A interface MatchingStrategy possui a função match, a 
 ```java
 package org.example.Observer;
 
+import org.example.Interface.IAnimal;
 import org.example.Classes.Adotante;
-import org.example.Classes.Animal;
 
 public interface MatchingStrategy {
-    boolean match(Animal animal, Adotante adotante);
+    boolean match(IAnimal animal, Adotante adotante);
 }
 
-package org.example.Classes;
-
-import org.example.Firebase.AnimalFirebaseDAO;
-import org.example.Notificador.AnimalAdocaoNotificador;
-import org.example.Observer.MatchingStrategy;
-import org.example.Classes.Animal;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
-public class GestaoAdocao {
-    private AnimalAdocaoNotificador notificador;
-    private AnimalFirebaseDAO animalDao;
-    private Set<String> registeredIds = new HashSet<>();
-    private Map<String, String> animalToAdotante = new HashMap<>();
-
-    public GestaoAdocao(AnimalAdocaoNotificador notificador) {
-        this.notificador = notificador;
-        this.animalDao = new AnimalFirebaseDAO();
-    }
-
-    public void adicionarAnimal(Animal animal) {
-        if (registerId(animal.getId())) {
-            animalDao.create(animal.getId(), animal);
-            notificador.novoAnimalDisponivel(animal.getDescricao());
-        } else {
-            System.err.println("Erro: ID do animal já está em uso.");
-        }
-    }
-
-    public void realizarAdocao(Animal animal, Adotante adotante, MatchingStrategy strategy) {
-        if (strategy.match(animal, adotante)) {
-            System.out.println("Match realizado com sucesso entre " + adotante.getNome() + " e o animal: " + animal.getDescricao() + ".");
-            if (canDelete(animal.getId())) {
-                deletarAnimal(animal.getId());
-            } else {
-                System.err.println("Erro: Animal não pode ser excluído porque está vinculado.");
-            }
-        } else {
-            System.out.println("Não foi possível realizar o match.");
-        }
-    }
-
-    private boolean registerId(String id) {
-        return registeredIds.add(id);
-    }
-
-    private void unregisterId(String id) {
-        registeredIds.remove(id);
-    }
-
-    private boolean canDelete(String id) {
-        return !animalToAdotante.containsKey(id);
-    }
-
-    public void linkAnimalAdotante(String animalId, String adotanteId) {
-        animalToAdotante.put(animalId, adotanteId);
-    }
-
-    public void unlinkAnimalAdotante(String animalId) {
-        animalToAdotante.remove(animalId);
-    }
-
-    public void deletarAnimal(String animalId) {
-        if (canDelete(animalId)) {
-            animalDao.delete(animalId);
-            unregisterId(animalId);
-            System.out.println("Animal deletado com sucesso.");
-        } else {
-            System.err.println("Não pode deletar animal, ainda está vinculado.");
-        }
-    }
-}
 ```
 
+### Padrão Singleton
 
+Padrão Singleton: Utilizado para garantir uma única instância de uma classe em toda a aplicação.
+O padrão Singleton é adotado para criar uma única instância de uma classe e fornecer um ponto de acesso global a essa instância. Na prática, isso significa que a classe tem um construtor privado e gerencia sua própria instância única.
 
-## Princípios de Projeto
-
-### Princípio da Responsabilidade Única (Single Responsibility Principle - SRP) & Princípio Aberto-Fechado (OCP)
-
-Cada método na classe Adotante tem uma única responsabilidade bem definida. Por exemplo, os métodos getNome(), getEndereco(), getPreferenciaEspecie() e getId() têm a responsabilidade de retornar informações específicas sobre o adotante. O método setEndereco() é responsável por atualizar o endereço do adotante. Isso promove a coesão e facilita a manutenção da classe.
-A classe Adotante está aberta para extensão, mas fechada para modificação. Isso significa que, se desejarmos adicionar novos comportamentos ou funcionalidades para a classe Adotante, podemos fazer isso estendendo a classe ou implementando novas interfaces, sem precisar modificar o código existente.
+Descrição do Padrão: A classe Singleton possui um atributo privado que armazena sua única instância. Essa classe também fornece um método público estático, geralmente chamado getInstance, que é responsável por criar essa instância, se ainda não existir, e retorná-la sempre que solicitado. Isso garante que a instância seja criada apenas uma vez, no primeiro acesso, e que todas as subsequentes chamadas ao método getInstance retornem a mesma instância. A implementação típica do Singleton também é projetada para ser segura em ambientes de múltiplas threads, onde várias threads podem tentar criar a instância ao mesmo tempo. Isso é geralmente alcançado sincronizando o método ou usando inicialização estática de instância.
 
 ```java
-
-public class Adotante implements Observer {
-    private String id;
-    private String nome;
-    private String endereco;
-    private String preferenciaEspecie;
-
-    public Adotante(String id, String nome, String endereco, String preferenciaEspecie) {
-        this.id = id;
-        this.nome = nome;
-        this.endereco = endereco;
-        this.preferenciaEspecie = preferenciaEspecie;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public String getEndereco() {
-        return endereco;
-    }
-
-    public String getPreferenciaEspecie() {
-        return preferenciaEspecie;
-    }
-
-    public void setEndereco(String endereco) {
-        this.endereco = endereco;
-    }
-
-    @Override
-    public void update(String message) {
-        System.out.println("Notificação para " + nome + ": " + message);
-    }
-}
-```
-
-### Princípio da Substituição de Liskov (Liskov Substitution Principle - LSP)
-
-Ao implementar a interface IAnimal, a classe Animal está em conformidade com o LSP, pois qualquer código que funcione com um objeto do tipo IAnimal também funcionará com um objeto do tipo Animal, assumindo que Animal implementa corretamente todos os métodos definidos na interface.
-
-```java
-package org.example.Interface;
-
-public interface IAnimal {
-    String getId();
-    void setId(String id);
-    String getEspecie();
-    void setEspecie(String especie);
-    String getRaca();
-    void setRaca(String raca);
-    int getIdade();
-    void setIdade(int idade);
-    String getDescricao();
-}
-Animal.java:
-package org.example.Classes;
-
-import org.example.Interface.IAnimal;
-
-public class Animal implements IAnimal {
-    private String id;
-    private String especie;
-    private String raca;
-    private int idade;
-
-    public Animal(String id, String especie, String raca, int idade) {
-        this.id = id;
-        this.especie = especie;
-        this.raca = raca;
-        this.idade = idade;
-    }
-
-    @Override
-    public String getId() {
-        return id;
-    }
-
-    @Override
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    @Override
-    public String getEspecie() {
-        return especie;
-    }
-
-    @Override
-    public void setEspecie(String especie) {
-        this.especie = especie;
-    }
-
-    @Override
-    public String getRaca() {
-        return raca;
-    }
-
-    @Override
-    public void setRaca(String raca) {
-        this.raca = raca;
-    }
-
-    @Override
-    public int getIdade() {
-        return idade;
-    }
-
-    @Override
-    public void setIdade(int idade) {
-        this.idade = idade;
-    }
-
-    @Override
-    public String getDescricao() {
-        return especie + " " + raca + ", " + idade + " anos";
-    }
-}
-```
-### Princípio de Inversão de Dependências (DIP)
-A classe GestaoAdocao depende da abstração Observer (interface), e não de implementações concretas. Isso é uma aplicação do Princípio de Inversão de Dependências, que sugere que as classes de alto nível não devem depender de classes de baixo nível, mas de abstrações.
-```java
-public class GestaoAdocao implements Subject {
-    private static GestaoAdocao instance;  // Única instância
+private static GestaoAdocao instance;  // Única instância
 
     private List<Observer> observers = new ArrayList<>();
     private List<IAnimal> animaisDisponiveis = new ArrayList<>();
@@ -465,78 +229,26 @@ public class GestaoAdocao implements Subject {
         return instance;
     }
 
-    public void adicionarAnimal(IAnimal animal) {
-        if (animaisDisponiveis.stream().noneMatch(a -> a.getId().equals(animal.getId()))) {
-            animaisDisponiveis.add(animal);
-            notifyObservers("Novo animal disponível para adoção: " + animal.getDescricao());
-        } else {
-            System.err.println("Erro: ID do animal já está em uso.");
-        }
-    }
-
-    public List<IAnimal> getAnimaisDisponiveis() {
-        return new ArrayList<>(animaisDisponiveis);  // Retorna uma cópia para evitar manipulação direta
-    }
-
-    public boolean realizarAdocao(IAnimal animal, Adotante adotante, MatchingStrategy strategy) {
-        if (strategy.match(animal, adotante)) {
-            linkAnimalAdotante(animal.getId(), adotante.getId());
-            System.out.println("Match realizado com sucesso entre " + adotante.getNome() + " e o animal: " + animal.getDescricao() + ".");
-            return true;  // Indica sucesso no match
-        }
-        return false;  // Indica falha no match
-    }
-
-    public boolean deletarAnimal(String animalId) {
-        if (podeExcluir(animalId)) {
-            animaisDisponiveis.removeIf(animal -> animal.getId().equals(animalId));
-            System.out.println("Animal deletado com sucesso.");
-            return true;
-        } else {
-            System.err.println("Erro: Animal não pode ser deletado, ainda está vinculado.");
-            return false;
-        }
-    }
-
-    private boolean podeExcluir(String animalId) {
-        return !animalToAdotante.contains(animalId);
-    }
-
-    private void linkAnimalAdotante(String animalId, String adotanteId) {
-        animalToAdotante.add(animalId);
-    }
-
-    public void registrarAdotante(Adotante adotante) {
-        addObserver(adotante);
-    }
-
-    public IAnimal buscarAnimal(String animalId) {
-        for (IAnimal animal : animaisDisponiveis) {
-            if (animal.getId().equals(animalId)) {
-                return animal;
-            }
-        }
-        return null; // Retorna null se o animal não for encontrado
-    }
-
-    @Override
-    public void addObserver(Observer observer) {
-        observers.add(observer);
-    }
-
-    @Override
-    public void removeObserver(Observer observer) {
-        observers.remove(observer);
-    }
-
-    @Override
-    public void notifyObservers(String message) {
-        for (Observer observer : observers) {
-            observer.update(message);
-        }
-    }
-}
 ```
+
+
+## Princípios de Projeto
+
+### Princípio da Responsabilidade Única (Single Responsibility Principle - SRP) & Princípio Aberto-Fechado (OCP)
+
+Cada método na classe Adotante tem uma única responsabilidade bem definida. Por exemplo, os métodos getNome(), getEndereco(), getPreferenciaEspecie() e getId() têm a responsabilidade de retornar informações específicas sobre o adotante. O método setEndereco() é responsável por atualizar o endereço do adotante. Isso promove a coesão e facilita a manutenção da classe.
+A classe Adotante está aberta para extensão, mas fechada para modificação. Isso significa que, se desejarmos adicionar novos comportamentos ou funcionalidades para a classe Adotante, podemos fazer isso estendendo a classe ou implementando novas interfaces, sem precisar modificar o código existente.
+
+
+
+### Princípio da Substituição de Liskov (Liskov Substitution Principle - LSP)
+
+Ao implementar a interface IAnimal, a classe Animal está em conformidade com o LSP, pois qualquer código que funcione com um objeto do tipo IAnimal também funcionará com um objeto do tipo Animal, assumindo que Animal implementa corretamente todos os métodos definidos na interface.
+
+
+### Princípio de Inversão de Dependências (DIP)
+A classe GestaoAdocao depende da abstração Observer (interface), e não de implementações concretas. Isso é uma aplicação do Princípio de Inversão de Dependências, que sugere que as classes de alto nível não devem depender de classes de baixo nível, mas de abstrações.
+
 
 <h2>Conclusão</h2>
 <p>
