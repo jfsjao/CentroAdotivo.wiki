@@ -312,56 +312,6 @@ public class GestaoAdocao {
     }
 }
 ```
-### Padrão Visitor
-O padrão Visitor pode ser aplicado para adicionar novas operações aos objetos Animal e Adotante sem modificar suas classes. Isso mantém o código aberto para extensão, permitindo que você adicione novas operações sem alterar a estrutura existente dos objetos.
-```java
-public interface Visitor {
-    void visit(Animal animal);
-    void visit(Adotante adotante);
-}
-
-public class AnimalDetailsPrinter implements Visitor {
-    @Override
-    public void visit(Animal animal) {
-        System.out.println("Animal: " + animal.getEspecie() + ", Idade: " + animal.getIdade());
-    }
-
-    @Override
-    public void visit(Adotante adotante) {
-        System.out.println("Adotante: " + adotante.getNome() + ", Preferência de Espécie: " + adotante.getPreferenciaEspecie());
-    }
-}
-
-public class Animal implements IAnimal {
-    // Implementação existente
-
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-}
-
-public class Adotante implements IAdotante {
-    // Implementação existente
-
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Animal dog = new Animal("001", "Cachorro", "Labrador", 5);
-        Adotante adotante = new Adotante("002", "João", "Rua ABC, 123", "Cachorro");
-
-        Visitor animalDetailsPrinter = new AnimalDetailsPrinter();
-
-        dog.accept(animalDetailsPrinter);
-        adotante.accept(animalDetailsPrinter);
-    }
-}
-
-
-```
 
 
 
