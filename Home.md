@@ -540,23 +540,62 @@ public class AdotanteFirebaseDAO implements FirebaseDAO<Adotante> {
 ### Princípio de Segregação de Interface (Interface Segregation Principle - ISP)
 A interface FirebaseDAO<Adotante> é projetada de forma que ela fornece apenas os métodos necessários para gerenciar objetos Adotante no Firebase. Isso significa que os clientes da interface não são forçados a depender de métodos que não usam, o que torna o código mais modular e fácil de manter.
 ```java
-public void adicionarAdotante(Adotante adotante) {
-        if (!adotanteExiste(adotante.getId())) {
-            String sql = "INSERT INTO Adotante(id, nome, endereco, preferenciaEspecie) VALUES(?,?,?,?)";
-            try (Connection conn = DatabaseConnection.getConnection();
-                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                pstmt.setString(1, adotante.getId());
-                pstmt.setString(2, adotante.getNome());
-                pstmt.setString(3, adotante.getEndereco());
-                pstmt.setString(4, adotante.getPreferenciaEspecie());
-                pstmt.executeUpdate();
-            } catch (Exception e) {
-                e.printStackTrace();
+public class AdotanteFirebaseDAO implements FirebaseDAO<Adotante> {
+    private DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference("adotantes");
+
+    @Override
+    public void create(String key, Adotante data) {
+        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
+            if (databaseError != null) {
+                System.err.println("Data could not be saved: " + databaseError.getMessage());
+            } else {
+                System.out.println("Data saved successfully.");
             }
-        } else {
-            System.out.println("Adotante com id " + adotante.getId() + " já existe.");
-        }
+        });
     }
+
+    @Override
+    public void read(String key, Consumer<Adotante> callback) {
+        dbRef.child(key).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                Adotante adotante = dataSnapshot.getValue(Adotante.class);
+                if (adotante != null) {
+                    callback.accept(adotante);
+                } else {
+                    System.err.println("Failed to read data: Adotante not found.");
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                System.err.println("Failed to read data: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void update(String key, Adotante data) {
+        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
+            if (databaseError != null) {
+                System.err.println("Data could not be updated: " + databaseError.getMessage());
+            } else {
+                System.out.println("Data updated successfully.");
+            }
+        });
+    }
+
+    @Override
+    public void delete(String key) {
+        dbRef.child(key).removeValue((databaseError, databaseReference) -> {
+            if (databaseError != null) {
+                System.err.println("Data could not be deleted: " + databaseError.getMessage());
+            } else {
+                System.out.println("Data deleted successfully.");
+            }
+        });
+    }
+}
 ```
 
 <h2>Framework</h2>
@@ -574,17 +613,46 @@ Optamos por utilizar o JDBC devido à sua integração nativa com Java e sua amp
 
 <pre><code>
 // Exemplo de uso do JDBC para conectar e interagir com o banco de dados SQLite
-package com.mycompany.centrodeadocao.Database;
+package org.example.Firebase;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 
-public class DatabaseConnection {
-    private static final String URL = "jdbc:sqlite:centro_adocao.db"; // O arquivo do banco de dados será criado no diretório do projeto
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import java.util.function.Consumer;
 
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL);
+public interface FirebaseDAO<T> {
+    DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference();
+
+    void create(String key, T data);
+    void read(String key, Consumer<T> callback);
+    void update(String key, T data);
+    void delete(String key);
+}
+
+
+import java.io.IOException;
+import java.io.InputStream;
+
+public class FirebaseInit {
+    public static void initialize() {
+        try (InputStream serviceAccount = FirebaseInit.class.getClassLoader().getResourceAsStream("CentroAdotivo.json")) {  // Corrigi o nome do arquivo
+            if (serviceAccount == null) {
+                System.err.println("Não foi possível encontrar o arquivo CentroAdotivo.json");
+                return;
+            }
+
+            FirebaseOptions options = new FirebaseOptions.Builder()
+                    .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                    .setDatabaseUrl("https://centro-de-adocao-default-rtdb.firebaseio.com/")  // Certifique-se de que a URL está correta
+                    .build();
+
+            if (FirebaseApp.getApps().isEmpty()) {  // Verifica se já foi inicializado
+                FirebaseApp.initializeApp(options);
+            }
+            System.out.println("Firebase initialized successfully.");
+        } catch (IOException e) {
+            System.err.println("Falha ao inicializar o Firebase: " + e.getMessage());
+        }
     }
 }
 
