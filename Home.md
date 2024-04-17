@@ -106,7 +106,7 @@ public class AnimalAdocaoNotificador implements Subject {
 Padrão Factory Method: Utilizado na criação de objetos do tipo Animal de forma flexível.
 A utilização do padrão Factory Method é para encapsular a criação de objetos em uma hierarquia de classes. Ele estabelece uma estrutura para produzir um objeto, porém delega às subclasses a decisão sobre qual classe instanciar. Dentro do nosso software, empregamos a classe AnimalFactory para gerar objetos do tipo Animal.
 
-Descrição do Padrão: A classe AnimalFactory é uma classe abstrata que define um método abstrato createAnimal, que é responsável por criar instâncias de objetos Animal. Subclasses dessa classe, como GatoFactory e CaoFactory, implementam esse método para criar instâncias específicas de gatos e cães, respectivamente.
+Descrição do Padrão: A classe AnimalFactory é uma classe abstrata que define um método abstrato criarAnimal, que é responsável por criar instâncias de objetos Animal. A classe AdotanteFactory é utilizada na criação flexível de objetos do tipo Adotante. Ela segue o padrão Factory Method, que encapsula a criação de objetos em uma hierarquia de classes. Essa classe abstrata define um método estático criarAdotante, responsável por criar instâncias de objetos Adotante. Como parte da estrutura do padrão, subclasses podem ser criadas para gerar instâncias específicas de Adotante, caso necessário.
 
 
 ```java
@@ -367,24 +367,18 @@ public class Main {
 
 ## Princípios de Projeto
 
-### Princípio da Responsabilidade Única (Single Responsibility Principle - SRP)
+### Princípio da Responsabilidade Única (Single Responsibility Principle - SRP) & Princípio Aberto-Fechado (OCP)
 
-A classe Adotante e a interface IAdotante  seguem o SRP, pois cada uma delas tem uma única responsabilidade: a classe Adotante encapsula os detalhes de um adotante, enquanto a interface IAdotante define a interface para interagir com um adotante.
+Cada método na classe Adotante tem uma única responsabilidade bem definida. Por exemplo, os métodos getNome(), getEndereco(), getPreferenciaEspecie() e getId() têm a responsabilidade de retornar informações específicas sobre o adotante. O método setEndereco() é responsável por atualizar o endereço do adotante. Isso promove a coesão e facilita a manutenção da classe.
+A classe Adotante está aberta para extensão, mas fechada para modificação. Isso significa que, se desejarmos adicionar novos comportamentos ou funcionalidades para a classe Adotante, podemos fazer isso estendendo a classe ou implementando novas interfaces, sem precisar modificar o código existente.
 
 ```java
-package org.example.Classes;
 
-import org.example.Interface.IAdotante;
-
-public class Adotante implements IAdotante {
+public class Adotante implements Observer {
     private String id;
     private String nome;
     private String endereco;
     private String preferenciaEspecie;
-
-    public Adotante() {
-        // Construtor padrão necessário para Firebase
-    }
 
     public Adotante(String id, String nome, String endereco, String preferenciaEspecie) {
         this.id = id;
@@ -393,58 +387,30 @@ public class Adotante implements IAdotante {
         this.preferenciaEspecie = preferenciaEspecie;
     }
 
-    @Override
     public String getId() {
         return id;
     }
 
-    @Override
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    @Override
     public String getNome() {
         return nome;
     }
 
-    @Override
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    @Override
     public String getEndereco() {
         return endereco;
     }
 
-    @Override
+    public String getPreferenciaEspecie() {
+        return preferenciaEspecie;
+    }
+
     public void setEndereco(String endereco) {
         this.endereco = endereco;
     }
 
     @Override
-    public String getPreferenciaEspecie() {
-        return preferenciaEspecie;
+    public void update(String message) {
+        System.out.println("Notificação para " + nome + ": " + message);
     }
-
-    @Override
-    public void setPreferenciaEspecie(String preferenciaEspecie) {
-        this.preferenciaEspecie = preferenciaEspecie;
-    }
-}
-
-package org.example.Interface;
-
-public interface IAdotante {
-    String getId();
-    void setId(String id);
-    String getNome();
-    void setNome(String nome);
-    String getEndereco();
-    void setEndereco(String endereco);
-    String getPreferenciaEspecie();
-    void setPreferenciaEspecie(String preferenciaEspecie);
 }
 ```
 
@@ -476,9 +442,14 @@ public class Animal implements IAnimal {
     private String especie;
     private String raca;
     private int idade;
-    private String descricao;
 
-    // Implementação dos métodos da interface
+    public Animal(String id, String especie, String raca, int idade) {
+        this.id = id;
+        this.especie = especie;
+        this.raca = raca;
+        this.idade = idade;
+    }
+
     @Override
     public String getId() {
         return id;
@@ -521,143 +492,102 @@ public class Animal implements IAnimal {
 
     @Override
     public String getDescricao() {
-        return descricao;
+        return especie + " " + raca + ", " + idade + " anos";
     }
-
-    // Implementação do construtor e outros métodos necessários
 }
 ```
 ### Princípio de Inversão de Dependências (DIP)
-A classe AdotanteFirebaseDAO depende de abstrações (FirebaseDAO<Adotante>) em vez de concretizações (AdotanteFirebaseDAO). Isso significa que ela não depende diretamente de implementações específicas, o que torna o código mais flexível e fácil de modificar ou estender.
+A classe GestaoAdocao depende da abstração Observer (interface), e não de implementações concretas. Isso é uma aplicação do Princípio de Inversão de Dependências, que sugere que as classes de alto nível não devem depender de classes de baixo nível, mas de abstrações.
 ```java
-package org.example.Firebase;
+public class GestaoAdocao implements Subject {
+    private static GestaoAdocao instance;  // Única instância
 
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.ValueEventListener;
-import org.example.Classes.Adotante;
-import org.example.Interface.IAdotante;
-import java.util.function.Consumer;
+    private List<Observer> observers = new ArrayList<>();
+    private List<IAnimal> animaisDisponiveis = new ArrayList<>();
+    private List<String> animalToAdotante = new ArrayList<>();
 
-public class AdotanteFirebaseDAO implements FirebaseDAO<Adotante> {
-    private DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference("adotantes");
+    private GestaoAdocao() {}
 
-    @Override
-    public void create(String key, Adotante data) {
-        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
-            if (databaseError != null) {
-                System.err.println("Data could not be saved: " + databaseError.getMessage());
-            } else {
-                System.out.println("Data saved successfully.");
+    public static synchronized GestaoAdocao getInstance() {
+        if (instance == null) {
+            instance = new GestaoAdocao();
+        }
+        return instance;
+    }
+
+    public void adicionarAnimal(IAnimal animal) {
+        if (animaisDisponiveis.stream().noneMatch(a -> a.getId().equals(animal.getId()))) {
+            animaisDisponiveis.add(animal);
+            notifyObservers("Novo animal disponível para adoção: " + animal.getDescricao());
+        } else {
+            System.err.println("Erro: ID do animal já está em uso.");
+        }
+    }
+
+    public List<IAnimal> getAnimaisDisponiveis() {
+        return new ArrayList<>(animaisDisponiveis);  // Retorna uma cópia para evitar manipulação direta
+    }
+
+    public boolean realizarAdocao(IAnimal animal, Adotante adotante, MatchingStrategy strategy) {
+        if (strategy.match(animal, adotante)) {
+            linkAnimalAdotante(animal.getId(), adotante.getId());
+            System.out.println("Match realizado com sucesso entre " + adotante.getNome() + " e o animal: " + animal.getDescricao() + ".");
+            return true;  // Indica sucesso no match
+        }
+        return false;  // Indica falha no match
+    }
+
+    public boolean deletarAnimal(String animalId) {
+        if (podeExcluir(animalId)) {
+            animaisDisponiveis.removeIf(animal -> animal.getId().equals(animalId));
+            System.out.println("Animal deletado com sucesso.");
+            return true;
+        } else {
+            System.err.println("Erro: Animal não pode ser deletado, ainda está vinculado.");
+            return false;
+        }
+    }
+
+    private boolean podeExcluir(String animalId) {
+        return !animalToAdotante.contains(animalId);
+    }
+
+    private void linkAnimalAdotante(String animalId, String adotanteId) {
+        animalToAdotante.add(animalId);
+    }
+
+    public void registrarAdotante(Adotante adotante) {
+        addObserver(adotante);
+    }
+
+    public IAnimal buscarAnimal(String animalId) {
+        for (IAnimal animal : animaisDisponiveis) {
+            if (animal.getId().equals(animalId)) {
+                return animal;
             }
-        });
+        }
+        return null; // Retorna null se o animal não for encontrado
     }
 
     @Override
-    public void read(String key, Consumer<Adotante> callback) {
-        dbRef.child(key).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                Adotante adotante = dataSnapshot.getValue(Adotante.class);
-                if (adotante != null) {
-                    callback.accept(adotante);
-                } else {
-                    System.err.println("Failed to read data: Adotante not found.");
-                }
-            }
-
-            @Override
-            public void onCancelled(DatabaseError databaseError) {
-                System.err.println("Failed to read data: " + databaseError.getMessage());
-            }
-        });
+    public void addObserver(Observer observer) {
+        observers.add(observer);
     }
 
     @Override
-    public void update(String key, Adotante data) {
-        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
-            if (databaseError != null) {
-                System.err.println("Data could not be updated: " + databaseError.getMessage());
-            } else {
-                System.out.println("Data updated successfully.");
-            }
-        });
+    public void removeObserver(Observer observer) {
+        observers.remove(observer);
     }
 
     @Override
-    public void delete(String key) {
-        dbRef.child(key).removeValue((databaseError, databaseReference) -> {
-            if (databaseError != null) {
-                System.err.println("Data could not be deleted: " + databaseError.getMessage());
-            } else {
-                System.out.println("Data deleted successfully.");
-            }
-        });
+    public void notifyObservers(String message) {
+        for (Observer observer : observers) {
+            observer.update(message);
+        }
     }
 }
 ```
-### Princípio de Segregação de Interface (Interface Segregation Principle - ISP)
-A interface FirebaseDAO<Adotante> é projetada de forma que ela fornece apenas os métodos necessários para gerenciar objetos Adotante no Firebase. Isso significa que os clientes da interface não são forçados a depender de métodos que não usam, o que torna o código mais modular e fácil de manter.
-```java
-public class AdotanteFirebaseDAO implements FirebaseDAO<Adotante> {
-    private DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference("adotantes");
 
-    @Override
-    public void create(String key, Adotante data) {
-        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
-            if (databaseError != null) {
-                System.err.println("Data could not be saved: " + databaseError.getMessage());
-            } else {
-                System.out.println("Data saved successfully.");
-            }
-        });
-    }
-
-    @Override
-    public void read(String key, Consumer<Adotante> callback) {
-        dbRef.child(key).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                Adotante adotante = dataSnapshot.getValue(Adotante.class);
-                if (adotante != null) {
-                    callback.accept(adotante);
-                } else {
-                    System.err.println("Failed to read data: Adotante not found.");
-                }
-            }
-
-            @Override
-            public void onCancelled(DatabaseError databaseError) {
-                System.err.println("Failed to read data: " + databaseError.getMessage());
-            }
-        });
-    }
-
-    @Override
-    public void update(String key, Adotante data) {
-        dbRef.child(key).setValue(data, (databaseError, databaseReference) -> {
-            if (databaseError != null) {
-                System.err.println("Data could not be updated: " + databaseError.getMessage());
-            } else {
-                System.out.println("Data updated successfully.");
-            }
-        });
-    }
-
-    @Override
-    public void delete(String key) {
-        dbRef.child(key).removeValue((databaseError, databaseReference) -> {
-            if (databaseError != null) {
-                System.err.println("Data could not be deleted: " + databaseError.getMessage());
-            } else {
-                System.out.println("Data deleted successfully.");
-            }
-        });
-    }
-}
-```
 
 <h2>Framework</h2>
 <p>
