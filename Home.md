@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<body>
+
+<h1>Desenvolvimento de um Sistema de Centro de Adoção de Animais</h1>
+
+<h2>Introdução</h2>
+<p>
+    O presente trabalho tem como objetivo desenvolver uma aplicação orientada a objetos para um sistema de gerenciamento de um centro de adoção, visando a gestão eficiente de contas e transações.
+É com grande entusiasmo que apresentamos nosso trabalho final, focado no desenvolvimento de um sistema integrado para centros de adoção de animais. Nosso projeto visa modernizar e otimizar a gestão de adoções, integrando eficiência operacional e preocupações com o bem-estar dos animais.
+
+Ao longo deste trabalho, exploramos a implementação de um sistema de banco de dados personalizado, adaptado às necessidades específicas dos centros de adoção. Nosso objetivo é simplificar processos administrativos, como o cadastro de animais e adotantes, e promover uma experiência mais fluida e transparente para todos os envolvidos no processo de adoção.
+
+Além disso, enfatizamos a importância da segurança e integridade dos dados, garantindo que informações sensíveis estejam protegidas contra acessos não autorizados. Nosso sistema incorpora práticas robustas de segurança cibernética, alinhadas com as melhores práticas da indústria de tecnologia da informação.
+
+Durante esta apresentação, destacaremos os principais aspectos do nosso sistema, desde sua arquitetura até suas funcionalidades principais, demonstrando como ele pode contribuir significativamente para a eficiência e responsabilidade dos centros de adoção de animais.
+
+</p>
+
+<h2>Objetivos</h2>
+
+<p>Vantagens:
+Grande compatibilidade: O JDBC funciona com diversos bancos de dados relacionais, como MySQL, PostgreSQL, SQLite, entre outros.
+Integração incorporada(nativa): Como faz parte da API padrão do Java, o JDBC é simples de utilizar e fornece suporte sólido para realizar operações em bancos de dados.
+Desempenho: Geralmente, o JDBC apresenta boa performance, especialmente se usado de forma adequada.
+
+Desvantagens:
+Complicação: O uso do JDBC pode ser um pouco detalhado e exige familiaridade com SQL e gerenciamento de conexões.
+Responsabilidade de manter a conexão: É dever do programador abrir e fechar as conexões com o banco de dados, o que pode resultar em vazamentos de recursos se não for feito de maneira adequada.
+Falta de ORM: JDBC não tem um recurso automático de mapeamento de objetos Java para tabelas de banco de dados, dificultando o desenvolvimento em aplicações complexas.
+</p>
+
+## Requisitos Opcionais e Telas do Sistema
+
+Esta seção apresenta alguns requisitos opcionais do sistema e inclui alguns prints de tela para ilustrar a aparência e as funcionalidades principais.
+
+### LOGO
+
+
+![image](https://github.com/jfsjao/Centro-de-Adocao/assets/129016141/122de72e-b3e7-4495-a3ac-48efb7d720d5)
+
+
+
+
+## Padrões de Projeto
+
+Nesta seção, descreveremos os padrões de projeto utilizados no contexto do software e forneceremos um snippet de código que os utiliza.
+
+### Padrão Observer
+
+O padrão Observer é utilizado para notificar os adotantes sobre novos animais disponíveis para adoção. Ele estabelece uma relação de um-para-muitos entre objetos, de forma que quando um objeto sofre uma alteração, todos os seus observadores são avisados e atualizados automaticamente.
+
+Descrição do Padrão: A interface Observer possui o método `update`, que é acionado quando o objeto observável sofre alterações em seu estado. A interface Subject define os métodos para inclusão, exclusão e notificação de observadores. A classe `AnimalAdocaoNotificador` age como o subject, enquanto a classe `Adotante` age como observer, sendo informada sobre a disponibilidade de novos animais para adoção.
+
+```java
+public interface Observer {
+    void update();
+}
+
+public interface Subject {
+    void addObserver(Observer observer);
+    void removeObserver(Observer observer);
+    void notifyObservers();
+}
+
+package com.mycompany.centrodeadocao.Notificador;
+
+import com.mycompany.centrodeadocao.Interface.Observer;
+import com.mycompany.centrodeadocao.Interface.Subject;
+import com.mycompany.centrodeadocao.Interface.IAnimal; // Importação ajustada para a interface IAnimal
+import java.util.ArrayList;
+
+public class AnimalAdocaoNotificador implements Subject {
+    private ArrayList<Observer> observers = new ArrayList<>();
+
+    @Override
+    public void addObserver(Observer o) {
+        observers.add(o);
+    }
+
+    @Override
+    public void removeObserver(Observer o) {
+        observers.remove(o);
+    }
+
+    @Override
+    public void notifyObservers(String message) {
+        for (Observer observer : observers) {
+            observer.update(message);
+        }
+    }
+
+    public void novoAnimalDisponivel(IAnimal animal) {
+        notifyObservers("Novo animal disponível para adoção: " + animal.getDescricao());
+    }
+}
+
+public class Adotante implements Observer {
+    private String id;
+    private String nome;
+    private String endereco;
+    private String preferenciaEspecie;
+
+    public Adotante(String id, String nome, String endereco, String preferenciaEspecie) {
+        this.id = id;
+        this.nome = nome;
+        this.endereco = endereco;
+        this.preferenciaEspecie = preferenciaEspecie;
+    }
+
+    // Getters
+    public String getNome() { return nome; }
+    public String getPreferenciaEspecie() { return preferenciaEspecie; }
+    public String getEndereco() { return endereco; }
+    public String getId() { return id; }
+    @Override
+    public void update(String message) {
+        System.out.println("Adotante " + getNome() + " recebeu a atualização: " + message);
+    }
+}
+```
+
+### Padrão Factory Method
+
+Padrão Factory Method: Utilizado na criação de objetos do tipo Animal de forma flexível.
+A utilização do padrão Factory Method é para encapsular a criação de objetos em uma hierarquia de classes. Ele estabelece uma estrutura para produzir um objeto, porém delega às subclasses a decisão sobre qual classe instanciar. Dentro do nosso software, empregamos a classe AnimalFactory para gerar objetos do tipo Animal.
+
+Descrição do Padrão: A classe AnimalFactory é uma classe abstrata que define um método abstrato createAnimal, que é responsável por criar instâncias de objetos Animal. Subclasses dessa classe, como GatoFactory e CaoFactory, implementam esse método para criar instâncias específicas de gatos e cães, respectivamente.
+
+
+```java
+package com.mycompany.centrodeadocao.Factory;
+
+import com.mycompany.centrodeadocao.Classes.Animal;
+
+public abstract class AnimalFactory {
+    public abstract Animal createAnimal(String id, String especie, String raca, int idade);
+
+    // Classe interna GatoFactory
+    public static class GatoFactory extends AnimalFactory {
+        @Override
+        public Animal createAnimal(String id, String especie, String raca, int idade) {
+            return new Animal(id, especie, raca, idade);
+        }
+    }
+    
+    // Exemplo para expansão: Classe interna CaoFactory
+    public static class CaoFactory extends AnimalFactory {
+        @Override
+        public Animal createAnimal(String id, String especie, String raca, int idade) {
+            return new Animal(id, especie, raca, idade);
+        }
+    }
+}
+```
+
+### Padrão Decorator
+
+Padrão Decorator: Aplicado para adicionar funcionalidades adicionais aos objetos Animal, como vacinas e treinamento.
+O padrão Decorator é utilizado para adicionar responsabilidades adicionais a um objeto de forma dinâmica. Ele permite estender as funcionalidades de um objeto sem alterar sua estrutura. No nosso contexto, utilizamos os decoradores TreinamentoDecorator e VacinaDecorator para adicionar funcionalidades de treinamento e vacinação aos objetos Animal.
+
+Descrição do Padrão: A classe AnimalDecorator, que é abstrata, segue a interface IAnimal e tem um IAnimal como seu atributo. Classes TreinamentoDecorator e VacinaDecorator adicionam funcionalidades específicas de treinamento e vacinação aos objetos Animal decorados, estendendo a classe AnimalDecorator.
+
+
+```java
+package com.mycompany.centrodeadocao.Decorator;
+
+import com.mycompany.centrodeadocao.Interface.IAnimal;
+
+public abstract class AnimalDecorator implements IAnimal {
+    protected IAnimal animal;
+
+    public AnimalDecorator(IAnimal animal) {
+        this.animal = animal;
+    }
+
+    @Override
+    public abstract String getDescricao();
+}
+
+public class TreinamentoDecorator extends AnimalDecorator {
+    public TreinamentoDecorator(IAnimal animal) {
+        super(animal);
+    }
+
+    @Override
+    public String getDescricao() {
+        return animal.getDescricao() + ", treinado";
+    }
+
+    @Override
+    public String getEspecie() {
+        throw new UnsupportedOperationException("Not supported yet."); 
+    }
+
+    @Override
+    public String getRaca() {
+        throw new UnsupportedOperationException("Not supported yet."); 
+    }
+
+    @Override
+    public int getIdade() {
+        throw new UnsupportedOperationException("Not supported yet."); 
+    }
+}
+
+public class VacinaDecorator extends AnimalDecorator {
+    public VacinaDecorator(IAnimal animal) {
+        super(animal);
+    }
+    @Override
+    public String getDescricao() {
+        return super.animal.getDescricao() + ", com vacinas em dia";
+    }
+
+    @Override
+    public String getEspecie() {
+        throw new UnsupportedOperationException("Not supported yet."); 
+    }
+
+    @Override
+    public String getRaca() {
+        throw new UnsupportedOperationException("Not supported yet."); 
+    }
+
+    @Override
+    public int getIdade() {
+        throw new UnsupportedOperationException("Not supported yet."); 
+    }
+}
+```
+
+### Padrão Strategy
+
+Padrão Strategy: Utilizado para definir diferentes estratégias de correspondência entre animais e adotantes.
+A estratégia Strategy é empregada para estabelecer um grupo de algoritmos, protegê-los em um invólucro e permitir sua substituição. Na situação em que nos encontramos, empregamos a interface MatchingStrategy para estabelecer um método de correspondência entre animais disponíveis para adoção e possíveis adotantes.
+
+Descrição do Padrão: A interface MatchingStrategy possui a função match, a qual verifica se um animal disponível para adoção atende aos critérios de preferência de um adotante. A classe GestaoAdocao usa essa interface para fazer a ligação entre animais e adotantes, possibilitando a mudança dinâmica de algoritmos de correspondência.
+
+```java
+import com.mycompany.centrodeadocao.Interface.IAnimal; 
+import com.mycompany.centrodeadocao.Classes.Adotante;
+
+public interface MatchingStrategy {
+    boolean match(IAnimal animal, Adotante adotante);
+}
+
+import com.mycompany.centrodeadocao.Notificador.AnimalAdocaoNotificador;
+import com.mycompany.centrodeadocao.Interface.IAnimal;
+import com.mycompany.centrodeadocao.Interface.MatchingStrategy;
+import java.util.ArrayList;
+
+public class GestaoAdocao {
+    private ArrayList<IAnimal> animaisDisponiveis = new ArrayList<>();
+    private AnimalAdocaoNotificador notificador;
+
+    public GestaoAdocao(AnimalAdocaoNotificador notificador) {
+        this.notificador = notificador;
+    }
+
+    public void adicionarAnimal(IAnimal animal) {
+        animaisDisponiveis.add(animal);
+        notificador.notifyObservers("Novo animal disponível para adoção: " + animal.getDescricao());
+    }
+
+    public void realizarAdocao(IAnimal animal, Adotante adotante, MatchingStrategy strategy) {
+        if (strategy.match(animal, adotante)) {
+            System.out.println("Match realizado com sucesso entre " + adotante.getNome() + " e o animal: " + animal.getDescricao() + ".");
+            animaisDisponiveis.remove(animal);
+        } else {
+            System.out.println("Não foi possível realizar o match.");
+        }
+    }
+}
+```
+
+
+
+
+## Princípios de Projeto
+
+### Princípio da Responsabilidade Única (Single Responsibility Principle - SRP)
+
+O Princípio da Responsabilidade Única afirma que uma classe deve ter apenas uma razão para mudar, ou seja, ela deve ter uma única responsabilidade no sistema. No contexto do nosso software, podemos observar o SRP na classe `Adotante`, que é responsável apenas por representar um adotante e receber notificações sobre novos animais disponíveis para adoção.
+
+```java
+import com.mycompany.centrodeadocao.Interface.Observer;
+
+public class Adotante implements Observer {
+    private String id;
+    private String nome;
+    private String endereco;
+    private String preferenciaEspecie;
+
+    public Adotante(String id, String nome, String endereco, String preferenciaEspecie) {
+        this.id = id;
+        this.nome = nome;
+        this.endereco = endereco;
+        this.preferenciaEspecie = preferenciaEspecie;
+    }
+
+    // Getters
+    public String getNome() { return nome; }
+    public String getPreferenciaEspecie() { return preferenciaEspecie; }
+    public String getEndereco() { return endereco; }
+    public String getId() { return id; }
+    @Override
+    public void update(String message) {
+        System.out.println("Adotante " + getNome() + " recebeu a atualização: " + message);
+    }
+}
+```
+
+### Princípio Aberto-Fechado (Open-Closed Principle - OCP)
+
+O Princípio Aberto-Fechado preconiza que uma classe deve estar aberta para extensão, mas fechada para modificação. Ou seja, ela deve permitir a adição de novas funcionalidades sem alterar o código existente. Podemos observar o OCP na implementação dos decoradores `TreinamentoDecorator` e `VacinaDecorator`, que estendem a funcionalidade dos objetos `Animal` sem modificá-los diretamente.
+
+```java
+import com.mycompany.centrodeadocao.Interface.IAnimal;
+
+public class Animal implements IAnimal {
+    private String id;
+    private String especie;
+    private String raca;
+    private int idade;
+
+    public Animal(String id, String especie, String raca, int idade) {
+        this.id = id;
+        this.especie = especie;
+        this.raca = raca;
+        this.idade = idade;
+    }
+
+    @Override
+    public String getDescricao() {
+        return "Espécie: " + especie + ", Raça: " + raca + ", Idade: " + idade;
+    }
+
+    // Implementação dos getters
+    @Override
+    public String getEspecie() {
+        return especie;
+    }
+
+    @Override
+    public String getRaca() {
+        return raca;
+    }
+
+    @Override
+    public int getIdade() {
+        return idade;
+    }
+
+    // Getters adicionais
+    public String getId() {
+        return id;
+    }
+
+    // Setters
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public void setEspecie(String especie) {
+        this.especie = especie;
+    }
+
+    public void setRaca(String raca) {
+        this.raca = raca;
+    }
+
+    public void setIdade(int idade) {
+        this.idade = idade;
+    }
+}
+
+public class VacinaDecorator extends AnimalDecorator {
+    public VacinaDecorator(IAnimal animal) {
+        super(animal);
+    }
+    @Override
+    public String getDescricao() {
+        return super.animal.getDescricao() + ", com vacinas em dia";
+    }
+}
+
+public class TreinamentoDecorator extends AnimalDecorator {
+    public TreinamentoDecorator(IAnimal animal) {
+        super(animal);
+    }
+
+    @Override
+    public String getDescricao() {
+        return animal.getDescricao() + ", treinado";
+    }
+}
+```
+### Princípio de Inversão de Dependências (DIP)
+O código também segue o Princípio de Inversão de Dependências, pois a classe AdotanteDAO depende de abstrações (como a interface DatabaseConnection) em vez de concretizações. Isso significa que a classe não está diretamente acoplada a uma implementação específica de conexão com o banco de dados, o que facilita a substituição de diferentes implementações sem alterar o código da classe AdotanteDAO.
+```java
+package com.mycompany.centrodeadocao.Database;
+
+import com.mycompany.centrodeadocao.Classes.Adotante;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+public class AdotanteDAO {
+
+    public void adicionarAdotante(Adotante adotante) {
+        if (!adotanteExiste(adotante.getId())) {
+            String sql = "INSERT INTO Adotante(id, nome, endereco, preferenciaEspecie) VALUES(?,?,?,?)";
+            try (Connection conn = DatabaseConnection.getConnection();
+                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                pstmt.setString(1, adotante.getId());
+                pstmt.setString(2, adotante.getNome());
+                pstmt.setString(3, adotante.getEndereco());
+                pstmt.setString(4, adotante.getPreferenciaEspecie());
+                pstmt.executeUpdate();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else {
+            System.out.println("Adotante com id " + adotante.getId() + " já existe.");
+        }
+    }
+
+    private boolean adotanteExiste(String id) {
+        String sql = "SELECT id FROM Adotante WHERE id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            ResultSet rs = pstmt.executeQuery();
+            return rs.next();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+}
+```
+### Princípio de Demeter (LoD)
+O código segue o Princípio de Demeter ao acessar apenas os métodos e propriedades diretamente relacionados ao objeto atual, sem acessar indiretamente os dados de objetos que são retornados por esses métodos. Por exemplo, ao chamar adotante.getId(), a classe AdotanteDAO está interagindo diretamente com o objeto Adotante, sem acessar indiretamente seus dados internos.
+```java
+public void adicionarAdotante(Adotante adotante) {
+        if (!adotanteExiste(adotante.getId())) {
+            String sql = "INSERT INTO Adotante(id, nome, endereco, preferenciaEspecie) VALUES(?,?,?,?)";
+            try (Connection conn = DatabaseConnection.getConnection();
+                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                pstmt.setString(1, adotante.getId());
+                pstmt.setString(2, adotante.getNome());
+                pstmt.setString(3, adotante.getEndereco());
+                pstmt.setString(4, adotante.getPreferenciaEspecie());
+                pstmt.executeUpdate();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else {
+            System.out.println("Adotante com id " + adotante.getId() + " já existe.");
+        }
+    }
+```
+
+<h2>Framework</h2>
+<p>
+    Framework Utilizado: JDBC (Java Database Connectivity)
+Por que decidimos utilizar o JDBC?
+Optamos por utilizar o JDBC devido à sua integração nativa com Java e sua ampla adoção na comunidade de desenvolvimento. O JDBC fornece uma API simples e poderosa para interagir com bancos de dados relacionais, permitindo o desenvolvimento de aplicações robustas e escaláveis.
+
+</p>
+
+<h2>Código de Exemplo</h2>
+<p>
+    Aqui está um trecho de código que ilustra a utilização do Framework
+</p>
+
+<pre><code>
+// Exemplo de uso do JDBC para conectar e interagir com o banco de dados SQLite
+package com.mycompany.centrodeadocao.Database;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class DatabaseConnection {
+    private static final String URL = "jdbc:sqlite:centro_adocao.db"; // O arquivo do banco de dados será criado no diretório do projeto
+
+    public static Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL);
+    }
+}
+
+</code></pre>
+
+<h2>Vantagens e Desvantagens</h2>
+<p>Vantagens:
+Grande compatibilidade: O JDBC funciona com diversos bancos de dados relacionais, como MySQL, PostgreSQL, SQLite, entre outros.
+Integração incorporada(nativa): Como faz parte da API padrão do Java, o JDBC é simples de utilizar e fornece suporte sólido para realizar operações em bancos de dados.
+Desempenho: Geralmente, o JDBC apresenta boa performance, especialmente se usado de forma adequada.
+
+Desvantagens:
+Complicação: O uso do JDBC pode ser um pouco detalhado e exige familiaridade com SQL e gerenciamento de conexões.
+Responsabilidade de manter a conexão: É dever do programador abrir e fechar as conexões com o banco de dados, o que pode resultar em vazamentos de recursos se não for feito de maneira adequada.
+Falta de ORM: JDBC não tem um recurso automático de mapeamento de objetos Java para tabelas de banco de dados, dificultando o desenvolvimento em aplicações complexas.
+
+</p>
+
+
+<h2>Conclusão</h2>
+<p>
+    A criação do sistema de gerenciamento de adoção de animais foi um desafio recompensador, no qual utilizamos diversos padrões e princípios de design para desenvolver uma solução eficaz e resistente. Durante este estudo, investigamos a relevância de padrões de design como Observer, Factory Method, Decorator, Singleton e Strategy, os quais auxiliaram na criação de uma arquitetura flexível e de fácil manutenção. Também enfatizamos a utilização dos princípios de design, como o Princípio da Única Responsabilidade, Princípio Aberto-Fechado e Princípio da Inversão de Dependência, os quais auxiliaram na criação de um código coeso e de excelente qualidade.
+A decisão de utilizar o framework JDBC para conectar com o banco de dados foi crucial, garantindo uma integração segura e confiável com o sistema, possibilitando operações eficazes de CRUD e assegurando a proteção dos dados. Apesar de termos enfrentado dificuldades durante o processo de evolução, como a complexidade de certos padrões e a exigência de melhorar o desempenho, essas barreiras nos deram chances de aprendizado e crescimento.
+Resumidamente, este projeto não apenas nos deu a oportunidade de colocar em prática o que aprendemos em aula, mas também nos motivou a descobrir novas ideias e métodos de design de software. Temos certeza de que o sistema que criamos para a adoção de animais é robusto e flexível, suprindo as demandas dos utilizadores e promovendo o bem-estar dos animais.
+
+</p>
+
+
+<h2>Autores</h2>
+<ul>
+    <li><strong>Ian Seki</strong> </li>
+    <li><strong>João Felipe</strong> </li>
+    <li><strong>Lívia</strong> </li>
+   <li><strong>Marcelo Augusto</strong> </li>
+
+</ul>
+</body>
+
+</html>
+
+
