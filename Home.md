@@ -600,9 +600,9 @@ public class AdotanteFirebaseDAO implements FirebaseDAO<Adotante> {
 
 <h2>Framework</h2>
 <p>
-    Framework Utilizado: JDBC (Java Database Connectivity)
-Por que decidimos utilizar o JDBC?
-Optamos por utilizar o JDBC devido à sua integração nativa com Java e sua ampla adoção na comunidade de desenvolvimento. O JDBC fornece uma API simples e poderosa para interagir com bancos de dados relacionais, permitindo o desenvolvimento de aplicações robustas e escaláveis.
+    Framework Utilizado: Firebase
+Por que decidimos utilizar o Firebase?
+O Firebase oferece uma ampla gama de ferramentas e recursos que podem acelerar o desenvolvimento de aplicativos e melhorar a experiência do usuário. No entanto, os desenvolvedores devem estar cientes das desvantagens, como a complexidade da estimativa de cobrança e a limitação de suporte para bancos de dados SQL, ao escolher o Firebase para seus projetos.
 
 </p>
 
@@ -660,14 +660,10 @@ public class FirebaseInit {
 
 <h2>Vantagens e Desvantagens</h2>
 <p>Vantagens:
-Grande compatibilidade: O JDBC funciona com diversos bancos de dados relacionais, como MySQL, PostgreSQL, SQLite, entre outros.
-Integração incorporada(nativa): Como faz parte da API padrão do Java, o JDBC é simples de utilizar e fornece suporte sólido para realizar operações em bancos de dados.
-Desempenho: Geralmente, o JDBC apresenta boa performance, especialmente se usado de forma adequada.
+Plano Gratuito: O Firebase oferece um plano gratuito que pode ser suficiente para muitos projetos iniciais ou pequenos, permitindo que os desenvolvedores começem sem custo inicial.
 
 Desvantagens:
-Complicação: O uso do JDBC pode ser um pouco detalhado e exige familiaridade com SQL e gerenciamento de conexões.
-Responsabilidade de manter a conexão: É dever do programador abrir e fechar as conexões com o banco de dados, o que pode resultar em vazamentos de recursos se não for feito de maneira adequada.
-Falta de ORM: JDBC não tem um recurso automático de mapeamento de objetos Java para tabelas de banco de dados, dificultando o desenvolvimento em aplicações complexas.
+Manipulação de Propriedades ACID: O Firebase não suporta completamente as propriedades ACID (Atomicidade, Consistência, Isolamento, Durabilidade), o que pode ser um problema para aplicações que requerem transações complexas .
 
 </p>
 
