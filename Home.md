@@ -58,29 +58,35 @@ O padrão Observer é utilizado para notificar os adotantes sobre novos animais 
 Descrição do Padrão: A interface Observer possui o método `update`, que é acionado quando o objeto observável sofre alterações em seu estado. A interface Subject define os métodos para inclusão, exclusão e notificação de observadores. A classe `AnimalAdocaoNotificador` age como o subject, enquanto a classe `Adotante` age como observer, sendo informada sobre a disponibilidade de novos animais para adoção.
 
 ```java
+package org.example.Observer;
+
 public interface Observer {
-    void update();
+    void update(String message);
 }
+
+
 
 public interface Subject {
-    void addObserver(Observer observer);
-    void removeObserver(Observer observer);
-    void notifyObservers();
+    void addObserver(Observer o);
+    void removeObserver(Observer o);
+    void notifyObservers(String message);
 }
+package org.example.Notificador;
 
-package com.mycompany.centrodeadocao.Notificador;
+import org.example.Observer.Observer;
+import org.example.Observer.Subject;
 
-import com.mycompany.centrodeadocao.Interface.Observer;
-import com.mycompany.centrodeadocao.Interface.Subject;
-import com.mycompany.centrodeadocao.Interface.IAnimal; // Importação ajustada para a interface IAnimal
 import java.util.ArrayList;
+import java.util.List;
 
 public class AnimalAdocaoNotificador implements Subject {
-    private ArrayList<Observer> observers = new ArrayList<>();
+    private List<Observer> observers = new ArrayList<>();
 
     @Override
     public void addObserver(Observer o) {
-        observers.add(o);
+        if (!observers.contains(o)) {
+            observers.add(o);
+        }
     }
 
     @Override
@@ -95,32 +101,9 @@ public class AnimalAdocaoNotificador implements Subject {
         }
     }
 
-    public void novoAnimalDisponivel(IAnimal animal) {
-        notifyObservers("Novo animal disponível para adoção: " + animal.getDescricao());
-    }
-}
-
-public class Adotante implements Observer {
-    private String id;
-    private String nome;
-    private String endereco;
-    private String preferenciaEspecie;
-
-    public Adotante(String id, String nome, String endereco, String preferenciaEspecie) {
-        this.id = id;
-        this.nome = nome;
-        this.endereco = endereco;
-        this.preferenciaEspecie = preferenciaEspecie;
-    }
-
-    // Getters
-    public String getNome() { return nome; }
-    public String getPreferenciaEspecie() { return preferenciaEspecie; }
-    public String getEndereco() { return endereco; }
-    public String getId() { return id; }
-    @Override
-    public void update(String message) {
-        System.out.println("Adotante " + getNome() + " recebeu a atualização: " + message);
+    // Método auxiliar para adicionar a funcionalidade específica de notificação de novos animais
+    public void novoAnimalDisponivel(String descricaoAnimal) {
+        notifyObservers("Novo animal disponível para adoção: " + descricaoAnimal);
     }
 }
 ```
@@ -134,27 +117,13 @@ Descrição do Padrão: A classe AnimalFactory é uma classe abstrata que define
 
 
 ```java
-package com.mycompany.centrodeadocao.Factory;
+package org.example.Factory;
 
-import com.mycompany.centrodeadocao.Classes.Animal;
+import org.example.Classes.Animal;
 
-public abstract class AnimalFactory {
-    public abstract Animal createAnimal(String id, String especie, String raca, int idade);
-
-    // Classe interna GatoFactory
-    public static class GatoFactory extends AnimalFactory {
-        @Override
-        public Animal createAnimal(String id, String especie, String raca, int idade) {
-            return new Animal(id, especie, raca, idade);
-        }
-    }
-    
-    // Exemplo para expansão: Classe interna CaoFactory
-    public static class CaoFactory extends AnimalFactory {
-        @Override
-        public Animal createAnimal(String id, String especie, String raca, int idade) {
-            return new Animal(id, especie, raca, idade);
-        }
+public class AnimalFactory {
+    public Animal createAnimal(String id, String especie, String raca, int idade) {
+        return new Animal(id, especie, raca, idade);
     }
 }
 ```
@@ -168,71 +137,81 @@ Descrição do Padrão: A classe AnimalDecorator, que é abstrata, segue a inter
 
 
 ```java
-package com.mycompany.centrodeadocao.Decorator;
+package org.example.Decorator;
 
-import com.mycompany.centrodeadocao.Interface.IAnimal;
+import org.example.Interface.IAnimal;
 
 public abstract class AnimalDecorator implements IAnimal {
-    protected IAnimal animal;
+    protected IAnimal animalDecorado; // Alterado de Animal para IAnimal
 
-    public AnimalDecorator(IAnimal animal) {
-        this.animal = animal;
+    public AnimalDecorator(IAnimal animal) { // Alterado de Animal para IAnimal
+        this.animalDecorado = animal;
     }
 
     @Override
-    public abstract String getDescricao();
-}
+    public String getId() {
+        return animalDecorado.getId();
+    }
 
-public class TreinamentoDecorator extends AnimalDecorator {
-    public TreinamentoDecorator(IAnimal animal) {
+    @Override
+    public void setId(String id) {
+        animalDecorado.setId(id);
+    }
+
+    @Override
+    public String getEspecie() {
+        return animalDecorado.getEspecie();
+    }
+
+    @Override
+    public void setEspecie(String especie) {
+        animalDecorado.setEspecie(especie);
+    }
+
+    @Override
+    public String getRaca() {
+        return animalDecorado.getRaca();
+    }
+
+    @Override
+    public void setRaca(String raca) {
+        animalDecorado.setRaca(raca);
+    }
+
+    @Override
+    public int getIdade() {
+        return animalDecorado.getIdade();
+    }
+
+    @Override
+    public void setIdade(int idade) {
+        animalDecorado.setIdade(idade);
+    }
+
+    @Override
+    public String getDescricao() {
+        return animalDecorado.getDescricao();
+    }
+}
+package org.example.Decorator;
+
+import org.example.Interface.IAnimal;
+import org.example.Classes.Animal;
+
+public class VaccinatedDecorator extends AnimalDecorator {
+
+    public VaccinatedDecorator(Animal animal) {
         super(animal);
     }
 
     @Override
     public String getDescricao() {
-        return animal.getDescricao() + ", treinado";
-    }
-
-    @Override
-    public String getEspecie() {
-        throw new UnsupportedOperationException("Not supported yet."); 
-    }
-
-    @Override
-    public String getRaca() {
-        throw new UnsupportedOperationException("Not supported yet."); 
-    }
-
-    @Override
-    public int getIdade() {
-        throw new UnsupportedOperationException("Not supported yet."); 
+        return super.getDescricao() + ", vacinado";
     }
 }
-
-public class VacinaDecorator extends AnimalDecorator {
-    public VacinaDecorator(IAnimal animal) {
-        super(animal);
-    }
-    @Override
-    public String getDescricao() {
-        return super.animal.getDescricao() + ", com vacinas em dia";
-    }
-
-    @Override
-    public String getEspecie() {
-        throw new UnsupportedOperationException("Not supported yet."); 
-    }
-
-    @Override
-    public String getRaca() {
-        throw new UnsupportedOperationException("Not supported yet."); 
-    }
-
-    @Override
-    public int getIdade() {
-        throw new UnsupportedOperationException("Not supported yet."); 
-    }
-}
+// Na main
+ // Decorando o cachorro como vacinado e garantindo que ainda é tratado como Animal
+        Animal vaccinatedDog = new VaccinatedDecorator(dog);
 ```
 
 ### Padrão Strategy
@@ -243,37 +222,87 @@ A estratégia Strategy é empregada para estabelecer um grupo de algoritmos, pro
 Descrição do Padrão: A interface MatchingStrategy possui a função match, a qual verifica se um animal disponível para adoção atende aos critérios de preferência de um adotante. A classe GestaoAdocao usa essa interface para fazer a ligação entre animais e adotantes, possibilitando a mudança dinâmica de algoritmos de correspondência.
 
 ```java
-import com.mycompany.centrodeadocao.Interface.IAnimal; 
-import com.mycompany.centrodeadocao.Classes.Adotante;
+package org.example.Observer;
+
+import org.example.Classes.Adotante;
+import org.example.Classes.Animal;
 
 public interface MatchingStrategy {
-    boolean match(IAnimal animal, Adotante adotante);
+    boolean match(Animal animal, Adotante adotante);
 }
 
-import com.mycompany.centrodeadocao.Notificador.AnimalAdocaoNotificador;
-import com.mycompany.centrodeadocao.Interface.IAnimal;
-import com.mycompany.centrodeadocao.Interface.MatchingStrategy;
-import java.util.ArrayList;
+package org.example.Classes;
+
+import org.example.Firebase.AnimalFirebaseDAO;
+import org.example.Notificador.AnimalAdocaoNotificador;
+import org.example.Observer.MatchingStrategy;
+import org.example.Classes.Animal;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 public class GestaoAdocao {
-    private ArrayList<IAnimal> animaisDisponiveis = new ArrayList<>();
     private AnimalAdocaoNotificador notificador;
+    private AnimalFirebaseDAO animalDao;
+    private Set<String> registeredIds = new HashSet<>();
+    private Map<String, String> animalToAdotante = new HashMap<>();
 
     public GestaoAdocao(AnimalAdocaoNotificador notificador) {
         this.notificador = notificador;
+        this.animalDao = new AnimalFirebaseDAO();
     }
 
-    public void adicionarAnimal(IAnimal animal) {
-        animaisDisponiveis.add(animal);
-        notificador.notifyObservers("Novo animal disponível para adoção: " + animal.getDescricao());
+    public void adicionarAnimal(Animal animal) {
+        if (registerId(animal.getId())) {
+            animalDao.create(animal.getId(), animal);
+            notificador.novoAnimalDisponivel(animal.getDescricao());
+        } else {
+            System.err.println("Erro: ID do animal já está em uso.");
+        }
     }
 
-    public void realizarAdocao(IAnimal animal, Adotante adotante, MatchingStrategy strategy) {
+    public void realizarAdocao(Animal animal, Adotante adotante, MatchingStrategy strategy) {
         if (strategy.match(animal, adotante)) {
             System.out.println("Match realizado com sucesso entre " + adotante.getNome() + " e o animal: " + animal.getDescricao() + ".");
-            animaisDisponiveis.remove(animal);
+            if (canDelete(animal.getId())) {
+                deletarAnimal(animal.getId());
+            } else {
+                System.err.println("Erro: Animal não pode ser excluído porque está vinculado.");
+            }
         } else {
             System.out.println("Não foi possível realizar o match.");
+        }
+    }
+
+    private boolean registerId(String id) {
+        return registeredIds.add(id);
+    }
+
+    private void unregisterId(String id) {
+        registeredIds.remove(id);
+    }
+
+    private boolean canDelete(String id) {
+        return !animalToAdotante.containsKey(id);
+    }
+
+    public void linkAnimalAdotante(String animalId, String adotanteId) {
+        animalToAdotante.put(animalId, adotanteId);
+    }
+
+    public void unlinkAnimalAdotante(String animalId) {
+        animalToAdotante.remove(animalId);
+    }
+
+    public void deletarAnimal(String animalId) {
+        if (canDelete(animalId)) {
+            animalDao.delete(animalId);
+            unregisterId(animalId);
+            System.out.println("Animal deletado com sucesso.");
+        } else {
+            System.err.println("Não pode deletar animal, ainda está vinculado.");
         }
     }
 }
